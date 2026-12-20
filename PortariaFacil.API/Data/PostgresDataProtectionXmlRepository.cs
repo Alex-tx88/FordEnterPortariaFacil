@@ -56,13 +56,20 @@ public sealed class PostgresDataProtectionXmlRepository : IXmlRepository
             """
             INSERT INTO public.data_protection_keys (key_id, friendly_name, key_xml)
             VALUES (@KeyId, @FriendlyName, @KeyXml)
-            ON CONFLICT (key_id) DO NOTHING;
+            ON CONFLICT (key_id) DO UPDATE
+            SET key_xml = EXCLUDED.key_xml
+            WHERE public.data_protection_keys.key_xml = EXCLUDED.key_xml
+            RETURNING key_id;
             """,
             connection);
         command.Parameters.AddWithValue("KeyId", keyId);
         command.Parameters.AddWithValue("FriendlyName", (object?)friendlyName ?? DBNull.Value);
         command.Parameters.AddWithValue("KeyXml", element.ToString(SaveOptions.DisableFormatting));
-        command.ExecuteNonQuery();
+        if (command.ExecuteScalar() is null)
+        {
+            throw new InvalidOperationException(
+                "A different Data Protection key with this key ID already exists in PostgreSQL.");
+        }
     }
 
     /// <summary>Imports the Railway key idempotently and rejects conflicting key material.</summary>
@@ -73,19 +80,9 @@ public sealed class PostgresDataProtectionXmlRepository : IXmlRepository
             return;
         }
 
+        string legacyXml;
         XElement legacyElement;
-        try
-        {
-            var bytes = Convert.FromBase64String(encodedXml);
-            var xml = new UTF8Encoding(false, true).GetString(bytes);
-            legacyElement = ParseKeyXml(xml);
-        }
-        catch (Exception exception) when (
-            exception is FormatException or DecoderFallbackException or XmlException or InvalidOperationException)
-        {
-            throw new InvalidOperationException(
-                "DataProtection:LegacyKeyXmlBase64 is not a valid Data Protection key XML value.");
-        }
+        (legacyXml, legacyElement) = DecodeLegacyKeyXml(encodedXml);
 
         var keyId = GetKeyId(legacyElement);
         using var connection = new NpgsqlConnection(_connectionString);
@@ -117,15 +114,75 @@ public sealed class PostgresDataProtectionXmlRepository : IXmlRepository
             connection);
         insert.Parameters.AddWithValue("KeyId", keyId);
         insert.Parameters.AddWithValue("FriendlyName", $"railway-legacy-{keyId:D}");
-        insert.Parameters.AddWithValue("KeyXml", legacyElement.ToString(SaveOptions.DisableFormatting));
+        // Keep the decoded XML text exactly as supplied, including an optional BOM.
+        insert.Parameters.AddWithValue("KeyXml", legacyXml);
         insert.ExecuteNonQuery();
+
+        using var verify = new NpgsqlCommand(
+            "SELECT key_xml FROM public.data_protection_keys WHERE key_id = @KeyId;",
+            connection);
+        verify.Parameters.AddWithValue("KeyId", keyId);
+        var storedXml = verify.ExecuteScalar() as string;
+        if (storedXml is null || !XNode.DeepEquals(ParseKeyXml(storedXml), legacyElement))
+        {
+            throw new InvalidOperationException(
+                "A different Data Protection key with the legacy key ID already exists in PostgreSQL.");
+        }
     }
 
     private static XElement ParseKeyXml(string xml)
     {
-        var element = XElement.Parse(xml, LoadOptions.None);
+        // UTF-8 BOM is an encoding signature; XmlReader given a .NET string sees it
+        // as a character, so remove only that leading signature before parsing.
+        var xmlForParsing = xml.Length > 0 && xml[0] == '\uFEFF' ? xml[1..] : xml;
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 1_048_576,
+            IgnoreWhitespace = true
+        };
+
+        using var textReader = new StringReader(xmlForParsing);
+        using var xmlReader = XmlReader.Create(textReader, settings);
+        var element = XElement.Load(xmlReader, LoadOptions.None);
         _ = GetKeyId(element);
         return element;
+    }
+
+    private static (string OriginalXml, XElement Element) DecodeLegacyKeyXml(string encodedXml)
+    {
+        string xml;
+        try
+        {
+            var bytes = Convert.FromBase64String(encodedXml);
+            xml = new UTF8Encoding(false, true).GetString(bytes);
+        }
+        catch (FormatException)
+        {
+            throw new InvalidOperationException(
+                "DataProtection:LegacyKeyXmlBase64 is not valid Base64.");
+        }
+        catch (DecoderFallbackException)
+        {
+            throw new InvalidOperationException(
+                "DataProtection:LegacyKeyXmlBase64 does not decode to valid UTF-8.");
+        }
+
+        try
+        {
+            return (xml, ParseKeyXml(xml));
+        }
+        catch (XmlException)
+        {
+            throw new InvalidOperationException(
+                "The decoded legacy Data Protection key is not valid XML.");
+        }
+        catch (InvalidOperationException)
+        {
+            throw new InvalidOperationException(
+                "The decoded XML is not a Data Protection key with a valid key ID.");
+        }
     }
 
     private static Guid GetKeyId(XElement element)
