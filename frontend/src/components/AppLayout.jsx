@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -56,6 +56,21 @@ export default function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  useEffect(() => {
+    setMenuAberto(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!menuAberto) return undefined
+
+    const fecharComEscape = (event) => {
+      if (event.key === 'Escape') setMenuAberto(false)
+    }
+
+    document.addEventListener('keydown', fecharComEscape)
+    return () => document.removeEventListener('keydown', fecharComEscape)
+  }, [menuAberto])
+
   const perfil = usuario?.perfil
   const menu = menus[perfil === 'Funcionario' ? 'Portaria' : perfil] || []
   const nomePerfil = perfil === 'Portaria' || perfil === 'Funcionario'
@@ -83,7 +98,7 @@ export default function AppLayout() {
         />
       )}
 
-      <aside className={`app-sidebar ${menuAberto ? 'sidebar-open' : ''}`}>
+      <aside id="app-sidebar" className={`app-sidebar ${menuAberto ? 'sidebar-open' : ''}`}>
         <div className="sidebar-brand">
           <div className="sidebar-brand-icon">
             <ShieldCheck size={25} />
@@ -144,6 +159,8 @@ export default function AppLayout() {
             className="mobile-menu-button"
             onClick={() => setMenuAberto(true)}
             aria-label="Abrir menu"
+            aria-expanded={menuAberto}
+            aria-controls="app-sidebar"
           >
             <Menu size={23} />
           </button>
