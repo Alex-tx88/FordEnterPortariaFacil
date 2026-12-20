@@ -141,6 +141,21 @@ var app = builder.Build();
 dataProtectionRepository.ImportLegacyKeyIfConfigured(
     builder.Configuration["DataProtection:LegacyKeyXmlBase64"]);
 
+var keyRingElements = dataProtectionRepository.GetAllElements();
+var requiredLegacyPinKeyId = Guid.Parse("cb432ecc-e96e-496e-b44b-d49ab2bb3cd8");
+if (!keyRingElements.Any(element =>
+        Guid.TryParse((string?)element.Attribute("id"), out var keyId) &&
+        keyId == requiredLegacyPinKeyId))
+{
+    throw new InvalidOperationException(
+        "The required legacy Data Protection key is not available in PostgreSQL.");
+}
+
+// Initialize the provider's in-memory key-ring cache before serving requests.
+_ = app.Services.GetRequiredService<IDataProtectionProvider>()
+    .CreateProtector("PortariaFacil.Encomendas.Pin.v1")
+    .Protect("PortariaFacil.DataProtection.KeyRingWarmup");
+
 // Middleware global de exceções
 app.UseMiddleware<ExceptionMiddleware>();
 

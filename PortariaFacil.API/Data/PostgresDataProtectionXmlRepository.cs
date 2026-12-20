@@ -33,14 +33,22 @@ public sealed class PostgresDataProtectionXmlRepository : IXmlRepository
         using var connection = new NpgsqlConnection(_connectionString);
         connection.Open();
         using var command = new NpgsqlCommand(
-            "SELECT key_xml FROM public.data_protection_keys ORDER BY created_at, key_id;",
+            "SELECT key_id, key_xml FROM public.data_protection_keys ORDER BY created_at, key_id;",
             connection);
         using var reader = command.ExecuteReader();
 
         var elements = new List<XElement>();
         while (reader.Read())
         {
-            elements.Add(ParseKeyXml(reader.GetString(0)));
+            var rowKeyId = reader.GetGuid(0);
+            var element = ParseKeyXml(reader.GetString(1));
+            if (GetKeyId(element) != rowKeyId)
+            {
+                throw new InvalidOperationException(
+                    "A Data Protection key ID does not match its PostgreSQL row ID.");
+            }
+
+            elements.Add(element);
         }
 
         return elements;
