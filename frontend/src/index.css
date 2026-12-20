@@ -1,0 +1,57 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --color-forest: #173b35;
+  --color-primary: #1e594b;
+  --color-primary-hover: #174438;
+  --color-ink: #24332f;
+  --color-muted: #718078;
+  --color-border: #dce3de;
+  --color-surface: #ffffff;
+  --radius-control: 9px;
+  --radius-card: 12px;
+  --shadow-card: 0 8px 24px rgb(28 71 51 / 6%);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--color-ink);
+  background: #f5f7f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button, input {
+  font: inherit;
+}
+
+button, input, select, textarea {
+  min-width: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgb(57 131 110 / 42%);
+  outline-offset: 2px;
+}
+
+img, svg {
+  max-width: 100%;
+}
+
+#root {
+  min-height: 100vh;
+}

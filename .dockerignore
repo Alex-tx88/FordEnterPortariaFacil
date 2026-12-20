@@ -1,0 +1,14 @@
+.git
+.vs
+**/bin
+**/obj
+**/node_modules
+**/dist
+frontend/
+database/
+**/appsettings*.json
+**/.env
+**/.env.*
+**/secrets.json
+**/DataProtection-Keys/
+publicacao-teste/
