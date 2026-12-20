@@ -161,3 +161,11 @@ CREATE TABLE IF NOT EXISTS recuperacao_senha (
 );
 CREATE INDEX IF NOT EXISTS idx_recuperacao_usuario ON recuperacao_senha(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_recuperacao_expiracao ON recuperacao_senha(expira_em);
+
+-- ASP.NET Core Data Protection key ring. Keep this table restricted to the API role.
+CREATE TABLE IF NOT EXISTS data_protection_keys (
+    key_id UUID PRIMARY KEY,
+    friendly_name TEXT,
+    key_xml TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

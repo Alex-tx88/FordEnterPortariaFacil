@@ -8,6 +8,8 @@ using PortariaFacil.API.Services;
 using PortariaFacil.API.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.IdentityModel.Tokens;
 using PortariaFacil.API.Data;
 
@@ -46,15 +48,14 @@ builder.Services.AddScoped<AvisoService>();
 builder.Services.AddScoped<UnidadeService>();
 
 // Persistência das chaves do Data Protection
-var pastaChaves = builder.Configuration["DataProtection:KeysPath"]
-    ?? Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
-
-Directory.CreateDirectory(pastaChaves);
-
+var dataProtectionRepository = new PostgresDataProtectionXmlRepository(builder.Configuration);
+builder.Services.AddSingleton(dataProtectionRepository);
+builder.Services.AddSingleton<IXmlRepository>(dataProtectionRepository);
 builder.Services
     .AddDataProtection()
-    .SetApplicationName("PortariaFacil")
-    .PersistKeysToFileSystem(new DirectoryInfo(pastaChaves));
+    .SetApplicationName("PortariaFacil");
+builder.Services.Configure<KeyManagementOptions>(
+    options => options.XmlRepository = dataProtectionRepository);
 
 // Módulo de encomendas
 builder.Services.AddScoped<EncomendaRepository>();
@@ -136,6 +137,9 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+dataProtectionRepository.ImportLegacyKeyIfConfigured(
+    builder.Configuration["DataProtection:LegacyKeyXmlBase64"]);
 
 // Middleware global de exceções
 app.UseMiddleware<ExceptionMiddleware>();

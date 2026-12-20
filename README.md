@@ -55,18 +55,18 @@ Defina no ambiente local/Render, sem gravar valores secretos no Git:
 - `Jwt__Issuer` e `Jwt__Audience`: devem corresponder aos valores usados para emitir tokens.
 - `Cors__AllowedOrigins__0`: origem publicada do frontend; adicione outras origens permitidas nos índices seguintes.
 - `Setup__AdminBootstrapToken`: segredo aleatório usado pelo cadastro inicial do síndico.
-- `DataProtection__KeysPath`: diretório persistente que contém as chaves ASP.NET Data Protection.
+- `DataProtection__LegacyKeyXmlBase64`: Base64 do XML da chave antiga do Railway. Configure somente como segredo no ambiente do Render. Depois de confirmar a importacao na tabela `data_protection_keys`, a variavel pode ser removida do ambiente.
 - `Email__FrontendUrl` e `Email__Smtp__Host`, `Port`, `Username`, `Password`, `From`, `FromName`, `EnableSsl`: configuração de e-mail para recuperação de senha.
 
 `PortariaFacil.API/appsettings.example.json` contém apenas placeholders. Não coloque senhas, chaves JWT ou tokens reais nele.
 
 ## Render e Vercel
 
-No Render, configure um Web Service para este repositório usando o `Dockerfile`. Cadastre as variáveis acima no painel de ambiente e monte um disco persistente em `DataProtection__KeysPath`. Na Vercel, configure `VITE_API_URL` para a origem da API Render e configure `Cors__AllowedOrigins__0` no Render com a origem Vercel. O endpoint `/api/health/database` retorna estado, nome do banco e versão do PostgreSQL; não retorna a connection string.
+No Render, configure o Web Service com `ConnectionStrings__DefaultConnection` apontando para o Supabase e defina `DataProtection__LegacyKeyXmlBase64` com o XML antigo em Base64. O key ring fica em `public.data_protection_keys`, portanto nao depende de disco persistente. A tabela precisa existir antes de iniciar a API; aplique a definicao incluida em `database/schema.postgresql.sql`. Restrinja a tabela a role da API e nao registre nem compartilhe o conteudo das chaves.
 
 ## Chaves de dados protegidos
 
-O PIN de encomendas tem hash BCrypt e uma cópia protegida por ASP.NET Data Protection. A cópia protegida só pode ser descriptografada com as chaves originais e o mesmo propósito (`PortariaFacil.Encomendas.Pin.v1`). Antes de trocar o backend/armazenamento, preserve uma cópia segura das chaves atuais do Railway e configure o novo serviço para usar o key ring compatível. Se essas chaves não estiverem disponíveis, PINs antigos protegidos podem deixar de ser reveláveis; não há recuperação sem a chave. Não publique nem versiona o key ring.
+O PIN de encomendas tem hash BCrypt para validacao e uma copia protegida por ASP.NET Data Protection para consulta pelo morador. O key ring e persistido em `public.data_protection_keys` no PostgreSQL. A chave antiga do Railway e adicionada de forma idempotente a partir de `DataProtection__LegacyKeyXmlBase64`; mantenha o mesmo ApplicationName (`PortariaFacil`) e purpose (`PortariaFacil.Encomendas.Pin.v1`). A tabela contem material criptografico sensivel e deve ter acesso restrito a API. Sem a chave antiga, PINs existentes nao podem ser revelados, embora o hash continue permitindo validar o PIN informado na portaria.
 
 ## Plano para migração de dados (não executado)
 
