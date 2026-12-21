@@ -317,7 +317,7 @@ export default function Visitantes() {
               <tbody>
                 {visitantesFiltrados.map((item) => (
                   <tr key={item.id}>
-                    <td>
+                    <td data-label="Visitante">
                       <div className="visitor-person">
                         <div className="visitor-avatar">
                           <UserRound size={18} />
@@ -329,36 +329,36 @@ export default function Visitantes() {
                       </div>
                     </td>
 
-                    <td>
+                    <td data-label="Unidade">
                       <span className="visitor-unit">
                         <Building2 size={15} />
                         {item.unidade || '—'}
                       </span>
                     </td>
 
-                    <td>{item.tipo}</td>
+                    <td data-label="Tipo">{item.tipo}</td>
 
-                    <td>
+                    <td data-label="Cadastro">
                       <span className="visitor-date">
                         <CalendarDays size={14} />
                         {formatarData(item.criadoEm)}
                       </span>
                     </td>
 
-                    <td>
+                    <td data-label="Status">
                       <span className={statusClass(item.status)}>
                         {item.status}
                       </span>
                     </td>
 
-                    <td>
+                    <td data-label="Movimentação">
                       <div className="visitor-movement">
                         <span>Entrada: {formatarData(item.entradaEm)}</span>
                         <span>Saída: {formatarData(item.saidaEm)}</span>
                       </div>
                     </td>
 
-                    <td>
+                    <td data-label="Ações">
                       <div className="visitor-actions">
                         {ehOperador && item.status === 'Aguardando' && (
                           <button

@@ -567,7 +567,7 @@ export default function Reservas() {
                   const [rotulo, classe] = statusInfo(item.status)
                   return (
                     <tr key={item.id}>
-                      <td>
+                      <td data-label="Espaço e data">
                         <div className="reservation-main-cell">
                           <strong>{item.espaco}</strong>
                           <span>{formatarData(item.dataReserva)}</span>
@@ -575,7 +575,7 @@ export default function Reservas() {
                       </td>
 
                       {ehSindico && (
-                        <td>
+                        <td data-label="Solicitante">
                           <div className="reservation-person-cell">
                             <UserRound size={16} />
                             <div>
@@ -586,11 +586,11 @@ export default function Reservas() {
                         </td>
                       )}
 
-                      <td>{nomeTurno(item.turno)}</td>
-                      <td>{item.quantidadeConvidados}</td>
-                      <td><span className={`reservation-status ${classe}`}>{rotulo}</span></td>
-                      <td>{formatarDataHora(item.criadaEm)}</td>
-                      <td>
+                      <td data-label="Turno">{nomeTurno(item.turno)}</td>
+                      <td data-label="Convidados">{item.quantidadeConvidados}</td>
+                      <td data-label="Status"><span className={`reservation-status ${classe}`}>{rotulo}</span></td>
+                      <td data-label="Solicitação">{formatarDataHora(item.criadaEm)}</td>
+                      <td data-label="Ações">
                         <div className="reservation-row-actions">
                           {ehSindico && item.status === 'PendenteAprovacao' && (
                             <>

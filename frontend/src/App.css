@@ -2,7 +2,7 @@
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: stretch;
 }
 
@@ -279,7 +279,7 @@
 
 /* Recuperação de senha */
 @media (min-width: 761px) {
-  .login-page { grid-template-columns: 40% 60%; }
+  .login-page { grid-template-columns: minmax(0, 40%) minmax(0, 60%); }
 }
 .recovery-panel {
   position: relative;
@@ -5227,7 +5227,7 @@
 }
 
 .app-content {
-  overflow-x: clip;
+  overflow-x: visible;
 }
 
 .app-content :where(h1, h2, h3, p, span, strong, label, td, th) {
@@ -5630,6 +5630,7 @@
     width: 100%;
   }
 }
+
 
 @media (max-width: 430px) {
   .app-header {

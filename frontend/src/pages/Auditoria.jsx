@@ -213,22 +213,22 @@ export default function Auditoria() {
               <tbody>
                 {registros.map((registro, index) => (
                   <tr key={registro.id ?? registro.Id ?? index}>
-                    <td className="auditoria-data">
+                    <td className="auditoria-data" data-label="Data e hora">
                       {formatarData(registro.criadoEm ?? registro.CriadoEm)}
                     </td>
-                    <td>{registro.usuario ?? registro.Usuario ?? 'Usuário não disponível'}</td>
-                    <td>
+                    <td data-label="Usuário">{registro.usuario ?? registro.Usuario ?? 'Usuário não disponível'}</td>
+                    <td data-label="Ação">
                       <span className="auditoria-acao">
                         {registro.acao ?? registro.Acao ?? '—'}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Módulo">
                       <span className="auditoria-modulo">
                         {registro.modulo ?? registro.Modulo ?? '—'}
                       </span>
                     </td>
-                    <td>{registro.registroId ?? registro.RegistroId ?? '—'}</td>
-                    <td className="auditoria-descricao">
+                    <td data-label="ID do registro">{registro.registroId ?? registro.RegistroId ?? '—'}</td>
+                    <td className="auditoria-descricao" data-label="Descrição">
                       {registro.descricao ?? registro.Descricao ?? '—'}
                     </td>
                   </tr>

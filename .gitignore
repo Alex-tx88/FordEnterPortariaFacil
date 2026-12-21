@@ -12,6 +12,7 @@
 # Seguranca e configuracoes locais
 **/DataProtection-Keys/
 backup-dados.sql
+backup-dados.postgresql.sql
 **/appsettings.Development.json
 **/appsettings.Local.json
 **/appsettings.*.json
@@ -32,3 +33,5 @@ backup-dados.sql
 
 # Arquivos de publicacao e compilacao
 publicacao-teste/
+
+backup-dados.postgresql.*

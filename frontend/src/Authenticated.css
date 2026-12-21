@@ -1,0 +1,425 @@
+/* Regras coesas para as telas autenticadas. Login, cadastro e recuperação ficam fora do escopo. */
+.app-shell,
+.app-main,
+.app-content,
+.app-content > *,
+.dashboard,
+.dashboard-section,
+.shortcut-grid,
+.units-page,
+.residents-page,
+.notices-page,
+.packages-page,
+.visitors-page,
+.reservations-page,
+.auditoria-page {
+  min-width: 0;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-main {
+  width: auto;
+  max-width: calc(100% - 258px);
+}
+
+.app-content {
+  width: 100%;
+  max-width: 1500px;
+  overflow: visible;
+}
+
+.app-content :where(img, svg, input, select, textarea, button) {
+  max-width: 100%;
+}
+
+.app-content :where(h1, h2, h3, p, span, strong, label, td, th, a) {
+  overflow-wrap: anywhere;
+}
+
+/* Escala tipográfica comum às áreas autenticadas. */
+.app-shell {
+  --type-page-title: 24px;
+  --type-section-title: 18px;
+  --type-card-title: 16px;
+  --type-body: 15px;
+  --type-secondary: 13px;
+  --type-compact: 12px;
+  --type-metric: 22px;
+  --type-control: 14px;
+}
+
+.app-sidebar .sidebar-brand strong { font-size: 17px; }
+.app-sidebar .sidebar-brand span { font-size: var(--type-secondary); }
+.app-sidebar .sidebar-section-label { font-size: var(--type-compact); }
+.app-sidebar .sidebar-link { min-height: 46px; font-size: var(--type-control); }
+.app-sidebar .sidebar-user-info strong,
+.app-sidebar .sidebar-user-info span,
+.app-sidebar .sidebar-logout { font-size: var(--type-control); }
+.app-header .header-title h1 { font-size: 18px; }
+.app-header .header-title > span { font-size: var(--type-compact); }
+.app-header .header-user-text strong { font-size: var(--type-control); }
+.app-header .header-user-text span { font-size: var(--type-secondary); }
+
+.app-content { font-size: var(--type-body); }
+.app-content :is(p, .welcome-content p, .section-heading p,
+  .dashboard-note p, .shortcut-text p, .units-heading p,
+  .residents-heading p, .notices-heading p, .packages-heading p,
+  .visitors-header p, .reservations-header p,
+  .auditoria-page .page-header p, .auditoria-info p) {
+  font-size: var(--type-body);
+  line-height: 1.55;
+}
+
+.app-content :is(.units-heading h2, .residents-heading h2,
+  .notices-heading h2, .packages-heading h2, .visitors-header h1,
+  .reservations-header h1, .auditoria-page .page-header h1) {
+  font-size: var(--type-page-title);
+  line-height: 1.3;
+}
+
+.app-content :is(.section-heading h2, .reservation-section-heading h2,
+  .reservations-list-heading h2, .auditoria-lista-header h2,
+  .units-table-toolbar h3, .residents-toolbar h3) {
+  font-size: var(--type-section-title);
+  line-height: 1.35;
+}
+
+.app-content :is(.shortcut-text h3, .notices-card h3, .packages-card h3,
+  .reservation-space-card h3, .residents-person strong,
+  .visitor-person strong, .reservation-main-cell strong,
+  .reservation-person-cell strong) {
+  font-size: var(--type-card-title);
+  line-height: 1.35;
+}
+
+.app-content :is(label, input, select, textarea, button) {
+  font-size: var(--type-control);
+}
+
+.app-content :is(.welcome-label, .units-table-toolbar p,
+  .residents-toolbar p, .units-empty p, .residents-empty p,
+  .notices-date, .notices-author, .notices-label, .packages-card span,
+  .visitor-person span, .visitor-date, .visitor-unit,
+  .reservation-main-cell span, .reservation-person-cell span,
+  .reservation-stat small, .auditoria-lista-header p,
+  .auditoria-info p) {
+  font-size: var(--type-secondary);
+  line-height: 1.45;
+}
+
+.app-content :is(.units-status, .residents-status, .residents-block,
+  .visitor-status, .visitor-movement span, .reservation-status,
+  .reservation-approval, .auditoria-acao, .auditoria-modulo,
+  .auditoria-page .page-eyebrow, .reservations-eyebrow) {
+  font-size: var(--type-compact);
+  line-height: 1.35;
+}
+
+.app-content :is(.units-stat-card strong, .residents-stat-card strong,
+  .packages-stats strong, .visitor-stat-card strong,
+  .reservation-stat strong) {
+  font-size: var(--type-metric);
+  line-height: 1.2;
+}
+
+.app-content :is(.units-stat-card span, .residents-stat-card span,
+  .packages-stats span, .visitor-stat-card span) {
+  font-size: var(--type-secondary);
+  line-height: 1.4;
+}
+
+.app-content .welcome-content h2 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.app-content .shortcut-text p { font-size: var(--type-secondary); }
+
+.app-content :where(.units-table, .residents-table, .visitors-table,
+  .reservations-table, .auditoria-tabela) {
+  font-size: 14px;
+}
+
+.app-content :where(.units-table th, .residents-table th, .visitors-table th,
+  .reservations-table th, .auditoria-tabela th) {
+  font-size: var(--type-compact);
+  line-height: 1.4;
+}
+
+.app-content :where(.units-table td, .residents-table td, .visitors-table td,
+  .reservations-table td, .auditoria-tabela td) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-content :where(.units-table-wrapper, .residents-table-wrapper,
+  .visitors-table-wrapper, .reservations-table-wrapper,
+  .auditoria-tabela-scroll) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-content :where(.units-table, .residents-table, .visitors-table,
+  .reservations-table, .auditoria-tabela) {
+  width: max-content;
+  min-width: 680px;
+  max-width: none;
+}
+
+.app-content :where(.units-heading, .residents-heading, .notices-heading,
+  .packages-heading, .visitors-header, .reservations-header,
+  .auditoria-page .page-header, .units-table-toolbar, .residents-toolbar,
+  .notices-toolbar, .packages-toolbar, .visitors-toolbar,
+  .reservations-toolbar, .auditoria-filtros, .auditoria-filtros-campos) {
+  min-width: 0;
+}
+
+.app-content :where(.units-search, .residents-search, .notices-search,
+  .packages-search, .visitors-search, .reservations-search,
+  .auditoria-filtros-campos > *) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-content :where(.units-modal-overlay, .residents-modal-overlay,
+  .notices-modal-overlay, .packages-overlay, .visitors-modal-overlay,
+  .reservation-modal-overlay) {
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.app-content :where(.units-modal, .residents-modal, .notices-modal,
+  .packages-modal, .visitors-modal, .reservation-modal) {
+  box-sizing: border-box;
+  width: min(100%, 540px);
+  min-width: 0;
+  max-width: 540px;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .app-content {
+    max-width: 1500px;
+  }
+
+  .mobile-menu-button,
+  .sidebar-close {
+    display: grid;
+  }
+
+  .sidebar-overlay {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header { gap: 8px; }
+  .app-content { padding: 18px 12px 28px; }
+
+  .app-content :is(.units-heading, .residents-heading, .notices-heading,
+    .packages-heading, .visitors-header, .reservations-header,
+    .auditoria-page .page-header) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-content :is(.units-primary-button, .residents-primary-button,
+    .notices-primary-button, .packages-primary, .visitors-primary-button,
+    .reservations-primary, .auditoria-btn-principal) {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .welcome-banner { min-height: 0; padding: 22px 18px; }
+  .welcome-content { min-width: 0; max-width: 100%; }
+  .app-content .welcome-content h2 { font-size: 26px; }
+
+  .app-content :is(.reservation-form-row, .auditoria-filtros-campos) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 380px) {
+  .app-header { padding-inline: 8px; }
+  .app-content { padding-inline: 10px; }
+  .shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Formulários públicos: o tablet usa uma coluna para preservar largura útil. */
+@media (max-width: 850px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-brand,
+  .login-panel,
+  .login-card,
+  .signup-form {
+    min-width: 0;
+  }
+
+  .login-brand {
+    padding: 26px clamp(20px, 6vw, 48px);
+  }
+
+  .login-panel {
+    padding-inline: clamp(16px, 5vw, 32px);
+  }
+
+  .login-card,
+  .signup-form {
+    width: 100%;
+  }
+
+  .signup-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signup-field-wide,
+  .signup-form .lgpd-accept,
+  .signup-form .login-error,
+  .signup-form .login-submit {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 1100px) {
+  .login-brand {
+    padding-inline: clamp(28px, 6vw, 8%);
+  }
+}
+
+@media (max-width: 760px) {
+  .recovery-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 72px;
+  }
+}
+
+/* Em tablets estreitos e celulares, cada linha de tabela vira um cartão legível. */
+@media (max-width: 800px) {
+  .app-content :is(.units-table-wrapper, .residents-table-wrapper,
+    .visitors-table-wrapper, .reservations-table-wrapper,
+    .auditoria-tabela-scroll) {
+    overflow: visible;
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) tbody tr {
+    display: block;
+    min-width: 0;
+    padding: 8px 14px;
+    border: 1px solid var(--ui-border, #dce3de);
+    border-radius: 10px;
+    background: var(--ui-surface, #fff);
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) tbody td {
+    display: grid;
+    grid-template-columns: minmax(88px, 34%) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid #edf1ee;
+    overflow-wrap: anywhere;
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .app-content :is(.units-table, .residents-table, .visitors-table,
+    .reservations-table, .auditoria-tabela) tbody td::before {
+    content: attr(data-label);
+    color: var(--ui-muted, #718078);
+    font-size: var(--type-compact, 12px);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .app-content .residents-table tbody td:nth-child(1)::before { content: "Pessoa"; }
+  .app-content .residents-table tbody td:nth-child(2)::before { content: "Telefone"; }
+  .app-content .residents-table:has(th:nth-child(5)) tbody td:nth-child(2)::before { content: "Unidade"; }
+  .app-content .residents-table:has(th:nth-child(5)) tbody td:nth-child(3)::before { content: "Telefone"; }
+  .app-content .residents-table:has(th:nth-child(5)) tbody td:nth-child(4)::before { content: "Situação"; }
+  .app-content .residents-table:has(th:nth-child(5)) tbody td:nth-child(5)::before { content: "Ações"; }
+  .app-content .residents-table:not(:has(th:nth-child(5))) tbody td:nth-child(3)::before { content: "Situação"; }
+  .app-content .residents-table:not(:has(th:nth-child(5))) tbody td:nth-child(4)::before { content: "Ações"; }
+
+  .app-content :is(.units-identification, .residents-person,
+    .visitor-person, .visitor-unit, .visitor-date, .visitor-movement,
+    .visitor-actions, .reservation-person-cell, .reservation-row-actions) {
+    min-width: 0;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .app-content .auditoria-descricao {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .app-content :is(.units-modal-overlay, .residents-modal-overlay,
+    .notices-modal-overlay, .packages-overlay, .visitors-modal-overlay,
+    .reservation-modal-overlay) {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .app-content :is(.units-modal, .residents-modal, .notices-modal,
+    .packages-modal, .visitors-modal, .reservation-modal) {
+    width: min(100%, 540px);
+    margin-block: 0;
+  }
+}

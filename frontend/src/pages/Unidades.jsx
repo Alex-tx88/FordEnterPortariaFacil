@@ -265,7 +265,7 @@ export default function Unidades() {
               <tbody>
                 {unidadesFiltradas.map((unidade) => (
                   <tr key={unidade.id}>
-                    <td>
+                    <td data-label="Identificação">
                       <div className="units-identification">
                         <div className="units-row-icon">
                           <Building2 size={17} />
@@ -273,8 +273,8 @@ export default function Unidades() {
                         <strong>{unidade.identificacao}</strong>
                       </div>
                     </td>
-                    <td>{unidade.bloco || 'Não informado'}</td>
-                    <td>
+                    <td data-label="Bloco">{unidade.bloco || 'Não informado'}</td>
+                    <td data-label="Situação">
                       <span
                         className={`units-status ${
                           unidade.ativa ? 'units-status-active' : 'units-status-inactive'
@@ -283,7 +283,7 @@ export default function Unidades() {
                         {unidade.ativa ? 'Ativa' : 'Inativa'}
                       </span>
                     </td>
-                    <td className="units-action-column">
+                    <td className="units-action-column" data-label="Ações">
                       <button
                         className="units-edit-button"
                         onClick={() => abrirEdicao(unidade)}
