@@ -3684,7 +3684,7 @@
 .visitors-table,
 .reservations-table,
 .auditoria-tabela {
-  min-width: 640px;
+  min-width: 0;
 }
 
 .units-modal-overlay,
@@ -5250,8 +5250,8 @@
 .visitors-table,
 .reservations-table,
 .auditoria-tabela {
-  width: max-content;
-  min-width: 680px;
+  width: 100%;
+  min-width: 0;
 }
 
 .units-heading,
@@ -5344,10 +5344,27 @@
     padding-bottom: max(20px, env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
   }
 
   .app-sidebar.sidebar-open {
     box-shadow: 16px 0 40px #101d1833;
+    transform: translateX(0);
+  }
+
+  .mobile-menu-button,
+  .sidebar-close {
+    display: grid;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    display: block;
+    border: 0;
+    background: #101d18a6;
   }
 
   .sidebar-link {

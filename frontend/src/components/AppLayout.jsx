@@ -53,22 +53,60 @@ const titulos = {
 export default function AppLayout() {
   const { usuario, logout } = useAuth()
   const [menuAberto, setMenuAberto] = useState(false)
+  const [menuAnimado, setMenuAnimado] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
 
   useEffect(() => {
     setMenuAberto(false)
+    setMenuAnimado(false)
   }, [location.pathname])
 
   useEffect(() => {
     if (!menuAberto) return undefined
 
     const fecharComEscape = (event) => {
-      if (event.key === 'Escape') setMenuAberto(false)
+      if (event.key === 'Escape') {
+        setMenuAnimado(true)
+        setMenuAberto(false)
+      }
     }
 
     document.addEventListener('keydown', fecharComEscape)
     return () => document.removeEventListener('keydown', fecharComEscape)
+  }, [menuAberto])
+
+  useEffect(() => {
+    const mediaDesktop = window.matchMedia('(min-width: 901px)')
+    const fecharMenuNoDesktop = (event) => {
+      if (event.matches) {
+        setMenuAnimado(false)
+        setMenuAberto(false)
+      }
+    }
+
+    mediaDesktop.addEventListener('change', fecharMenuNoDesktop)
+    return () => mediaDesktop.removeEventListener('change', fecharMenuNoDesktop)
+  }, [])
+
+  function abrirMenu() {
+    setMenuAnimado(true)
+    setMenuAberto(true)
+  }
+
+  function fecharMenu() {
+    setMenuAnimado(true)
+    setMenuAberto(false)
+  }
+
+  useEffect(() => {
+    if (!menuAberto) return undefined
+
+    const anterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = anterior
+    }
   }, [menuAberto])
 
   const perfil = usuario?.perfil
@@ -94,22 +132,25 @@ export default function AppLayout() {
         <button
           className="sidebar-overlay"
           aria-label="Fechar menu"
-          onClick={() => setMenuAberto(false)}
+          onClick={fecharMenu}
         />
       )}
 
-      <aside id="app-sidebar" className={`app-sidebar ${menuAberto ? 'sidebar-open' : ''}`}>
+      <aside
+        id="app-sidebar"
+        className={`app-sidebar ${menuAberto ? 'sidebar-open' : ''} ${menuAnimado ? 'sidebar-animated' : ''}`}
+      >
         <div className="sidebar-brand">
           <div className="sidebar-brand-icon">
-            <ShieldCheck size={25} />
+            <ShieldCheck size={24} />
           </div>
-          <div>
+          <div className="sidebar-brand-text">
             <strong>PortariaFácil</strong>
             <span>Gestão condominial</span>
           </div>
           <button
             className="sidebar-close"
-            onClick={() => setMenuAberto(false)}
+            onClick={fecharMenu}
             aria-label="Fechar menu"
           >
             <X size={21} />
@@ -124,7 +165,7 @@ export default function AppLayout() {
               key={path}
               to={path}
               end
-              onClick={() => setMenuAberto(false)}
+              onClick={fecharMenu}
               className={({ isActive }) =>
                 `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
               }
@@ -157,7 +198,7 @@ export default function AppLayout() {
         <header className="app-header">
           <button
             className="mobile-menu-button"
-            onClick={() => setMenuAberto(true)}
+            onClick={abrirMenu}
             aria-label="Abrir menu"
             aria-expanded={menuAberto}
             aria-controls="app-sidebar"
