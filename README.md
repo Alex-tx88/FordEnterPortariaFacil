@@ -1,79 +1,207 @@
 # PortariaFácil
 
-## Arquitetura
+Sistema web de apoio à administração de pequenos condomínios, com recursos para gestão de unidades, moradores, avisos, encomendas, visitantes, reservas de espaços e auditoria.
 
-- Frontend React + Vite: publicar na Vercel. O frontend continua acessando somente a API.
-- API ASP.NET Core .NET 10 + Dapper: publicar no Render.
-- Banco PostgreSQL: Supabase, usando o Session Pooler com TLS.
-- `database/schema.sql` permanece como referência do MySQL original. O schema novo está em `database/schema.postgresql.sql`.
+O projeto foi desenvolvido com uma API REST em ASP.NET Core e uma interface web em React. A API centraliza as regras de negócio, autentica os usuários por JWT e persiste os dados em PostgreSQL.
 
-Esta alteração prepara o código e o schema PostgreSQL. Nenhum dado foi copiado do Railway e nenhum serviço externo foi alterado.
+## 1. Descrição do projeto
 
-## Requisitos locais
+O **PortariaFácil** tem como objetivo organizar rotinas comuns de uma portaria e da administração condominial em uma única aplicação. O sistema permite que os perfis de administração/síndico, funcionário e morador acessem funcionalidades de acordo com suas permissões.
 
-- .NET SDK 10.
-- Node.js/npm para o frontend.
-- Um PostgreSQL de desenvolvimento ou projeto Supabase de teste.
+Entre os recursos disponíveis estão o gerenciamento de unidades e moradores, publicação de avisos, controle de encomendas, registro de visitantes, reservas de espaços e consulta de registros de auditoria.
 
-## Configurar o PostgreSQL
+A aplicação foi estruturada para atender a uma instalação de pequeno condomínio, sem depender de uma arquitetura SaaS multi-tenant.
 
-No Supabase, abra o SQL Editor e execute `database/schema.postgresql.sql` no banco de destino vazio. O schema cria as tabelas `unidades`, `usuarios`, `avisos`, `espacos`, `encomendas`, `visitantes`, `reservas`, `reserva_convidados`, `auditoria` e `recuperacao_senha`, com chaves e índices.
+## 2. Tecnologias utilizadas
 
-Configure a API com `ConnectionStrings__DefaultConnection`. Exemplo de formato, sem credenciais reais:
+### Backend
+- **Linguagem:** C#
+- **Framework:** ASP.NET Core Web API (.NET 10)
+- **Acesso a dados:** Dapper
+- **Driver PostgreSQL:** Npgsql
+- **Banco de dados:** PostgreSQL
+- **Autenticação:** JWT (JSON Web Token)
+- **Proteção de dados:** ASP.NET Core Data Protection
+- **Documentação e testes da API:** Swagger / OpenAPI
+
+### Frontend
+- **Biblioteca:** React
+- **Ferramenta de build e desenvolvimento:** Vite
+- **Linguagem:** JavaScript
+- **Estilização:** CSS
+
+### Hospedagem da versão de migração
+- **API:** Render
+- **Banco de dados:** Supabase PostgreSQL
+- **Frontend:** Vercel
+
+> A hospedagem pode variar conforme o ambiente. As credenciais e strings de conexão não devem ser versionadas no repositório.
+
+## 3. Estrutura do projeto
+
+A estrutura principal é organizada da seguinte forma:
 
 ```text
-Host=SEU_HOST_SESSION_POOLER;Port=5432;Database=postgres;Username=SEU_USUARIO_POOLER;Password=SUA_SENHA;SSL Mode=Require
+PortariaFacil/
+├── PortariaFacil.API/       # API ASP.NET Core
+│   ├── Controllers/         # Endpoints HTTP
+│   ├── Services/            # Regras e operações da aplicação
+│   ├── Repositories/        # Acesso a dados
+│   ├── Models/              # Modelos utilizados pela aplicação
+│   └── Program.cs           # Configuração e inicialização da API
+├── frontend/                # Aplicação React/Vite
+│   ├── src/
+│   │   ├── components/
+│   │   └── ...
+│   └── package.json
+└── database/
+    └── schema.postgresql.sql # Estrutura do banco PostgreSQL
 ```
 
-Use o hostname, usuário e porta mostrados na tela de conexão do Supabase para **Session Pooler**. O backend força TLS e fuso horário UTC mesmo que a string não especifique essas opções. Os campos de data e hora do schema PostgreSQL usam `TIMESTAMP WITH TIME ZONE` para manter os valores UTC produzidos pelo backend; datas de reserva continuam como `DATE`.
+A disposição exata de arquivos pode evoluir durante o desenvolvimento.
 
-## Executar localmente
+## 4. Instruções de execução
 
-Na raiz:
+### 4.1 Pré-requisitos
 
-```powershell
-dotnet restore PortariaFacil.API/PortariaFacil.API.csproj
-dotnet run --project PortariaFacil.API/PortariaFacil.API.csproj
+- .NET SDK 10
+- Node.js e npm
+- PostgreSQL
+- Git
+
+### 4.2 Clonar o repositório
+
+```bash
+git clone https://github.com/Alex-tx88/FordEnterPortariaFacil.git
+cd FordEnterPortariaFacil
 ```
+
+Para trabalhar na branch de desenvolvimento utilizada na migração:
+
+```bash
+git checkout fordenter-inicial
+```
+
+### 4.3 Configurar o banco de dados
+
+Crie um banco PostgreSQL e execute o script de estrutura disponibilizado em `database/schema.postgresql.sql` utilizando uma ferramenta compatível, como o pgAdmin ou o SQL Editor do Supabase.
+
+Configure a conexão do banco no ambiente da API. A aplicação utiliza a configuração:
+
+```text
+ConnectionStrings__DefaultConnection
+```
+
+O valor deve conter a connection string PostgreSQL adequada ao ambiente, com SSL configurado quando exigido pelo provedor.
+
+### 4.4 Configurar variáveis do backend
+
+Configure no ambiente de execução, sem publicar os valores no Git:
+
+- `ConnectionStrings__DefaultConnection`: conexão PostgreSQL.
+- `Jwt__Key`: chave secreta utilizada para assinar os tokens JWT.
+- `Jwt__Issuer`: emissor esperado do token.
+- `Jwt__Audience`: público esperado do token.
+- `Cors__AllowedOrigins__0`: origem autorizada do frontend.
+- `DataProtection__LegacyKeyXmlBase64`: configuração opcional utilizada no processo de migração para importar uma chave legada do Data Protection, quando necessária.
+
+Não coloque senhas, tokens ou chaves reais em arquivos versionados ou neste README.
+
+### 4.5 Executar a API
+
+No diretório que contém o projeto da API:
+
+```bash
+dotnet restore
+dotnet build
+dotnet run
+```
+
+A URL local depende da configuração de execução do ASP.NET Core. Consulte a saída do terminal para identificar o endereço e a porta disponibilizados.
+
+Quando habilitado no ambiente, acesse a interface Swagger pelo endereço da API acrescido de `/swagger`.
+
+### 4.6 Executar o frontend
 
 Em outro terminal:
 
-```powershell
+```bash
 cd frontend
 npm install
+```
+
+Configure a URL base da API no arquivo de ambiente do Vite:
+
+```text
+VITE_API_URL=http://localhost:PORTA_DA_API
+```
+
+Substitua `PORTA_DA_API` pela porta exibida ao iniciar a API. Em seguida, execute:
+
+```bash
 npm run dev
 ```
 
-Configure `frontend/.env.local` com `VITE_API_URL` apontando para a origem da API, sem o sufixo `/api` (por exemplo, a origem local configurada pelo projeto).
+Para gerar a versão de produção:
 
-## Variáveis de ambiente da API
+```bash
+npm run build
+```
 
-Defina no ambiente local/Render, sem gravar valores secretos no Git:
+## 5. Módulos e principais rotas da API
 
-- `ConnectionStrings__DefaultConnection`: string do Session Pooler Supabase.
-- `Jwt__Key`: chave Base64 de pelo menos 32 bytes; mantenha a chave existente se tokens existentes ainda precisarem ser aceitos.
-- `Jwt__Issuer` e `Jwt__Audience`: devem corresponder aos valores usados para emitir tokens.
-- `Cors__AllowedOrigins__0`: origem publicada do frontend; adicione outras origens permitidas nos índices seguintes.
-- `Setup__AdminBootstrapToken`: segredo aleatório usado pelo cadastro inicial do síndico.
-- `DataProtection__LegacyKeyXmlBase64`: Base64 do XML da chave antiga do Railway. Configure somente como segredo no ambiente do Render. Depois de confirmar a importacao na tabela `data_protection_keys`, a variavel pode ser removida do ambiente.
-- `Email__FrontendUrl` e `Email__Smtp__Host`, `Port`, `Username`, `Password`, `From`, `FromName`, `EnableSsl`: configuração de e-mail para recuperação de senha.
+A API organiza seus recursos por controladores. As rotas abaixo representam os principais grupos funcionais; os métodos HTTP e parâmetros exatos devem ser conferidos no Swagger/OpenAPI da versão em execução.
 
-`PortariaFacil.API/appsettings.example.json` contém apenas placeholders. Não coloque senhas, chaves JWT ou tokens reais nele.
+| Recurso | Rota-base | Finalidade |
+|---|---|---|
+| Autenticação | `/api/auth` | Login e operações de acesso |
+| Unidades | `/api/unidades` | Cadastro e consulta de unidades |
+| Avisos | `/api/avisos` | Publicação e consulta de comunicados |
+| Encomendas | `/api/encomendas` | Registro, consulta e retirada de encomendas |
+| Visitantes | `/api/visitantes` | Registro e acompanhamento de visitantes |
+| Reservas | `/api/reservas` | Gestão de reservas de espaços |
+| Auditoria | `/api/auditoria` | Consulta de eventos registrados |
+| Saúde da API | `/api/health/database` | Verificação da conexão com o banco |
 
-## Render e Vercel
+Exemplo de autenticação:
 
-No Render, configure o Web Service com `ConnectionStrings__DefaultConnection` apontando para o Supabase e defina `DataProtection__LegacyKeyXmlBase64` com o XML antigo em Base64. O key ring fica em `public.data_protection_keys`, portanto nao depende de disco persistente. A tabela precisa existir antes de iniciar a API; aplique a definicao incluida em `database/schema.postgresql.sql`. Restrinja a tabela a role da API e nao registre nem compartilhe o conteudo das chaves.
+```http
+POST /api/auth/login
+Content-Type: application/json
+```
 
-## Chaves de dados protegidos
+O endpoint recebe as credenciais do usuário e, quando válidas, retorna os dados de autenticação utilizados pelo frontend. As rotas protegidas exigem o envio do token JWT no cabeçalho:
 
-O PIN de encomendas tem hash BCrypt para validacao e uma copia protegida por ASP.NET Data Protection para consulta pelo morador. O key ring e persistido em `public.data_protection_keys` no PostgreSQL. A chave antiga do Railway e adicionada de forma idempotente a partir de `DataProtection__LegacyKeyXmlBase64`; mantenha o mesmo ApplicationName (`PortariaFacil`) e purpose (`PortariaFacil.Encomendas.Pin.v1`). A tabela contem material criptografico sensivel e deve ter acesso restrito a API. Sem a chave antiga, PINs existentes nao podem ser revelados, embora o hash continue permitindo validar o PIN informado na portaria.
+```http
+Authorization: Bearer SEU_TOKEN
+```
 
-## Plano para migração de dados (não executado)
+Consulte o Swagger para visualizar os contratos de requisição e resposta, códigos HTTP e permissões de cada endpoint.
 
-1. Fazer backup consistente do MySQL Railway, sem modificar a origem, e validar a restauração em uma instância isolada.
-2. Exportar as dez tabelas em ordem de dependência, preservando IDs, hashes BCrypt, tokens, datas em UTC e valores textuais dos estados.
-3. Importar no Supabase de teste: `unidades`, `usuarios`, `espacos`, depois tabelas dependentes (`avisos`, `encomendas`, `visitantes`, `reservas`, `auditoria`, `recuperacao_senha`) e `reserva_convidados` após `reservas`.
-4. Validar contagens, chaves estrangeiras, IDs, estados, datas, login BCrypt, autorização, recuperação de senha e leitura/descriptografia dos PINs com o key ring original.
-5. Ajustar cada sequência identity para o maior ID importado (`setval`/`pg_get_serial_sequence`), validar todos os fluxos da API e ensaiar rollback antes de planejar a troca de tráfego.
+## 6. Perfis de acesso
 
-Não execute a importação diretamente na produção antes de validar o ensaio e definir janela, backup e rollback. A migração dos registros é uma etapa separada.
+O sistema contempla perfis com responsabilidades distintas:
+
+- **Síndico/Administrador:** administra informações do condomínio e acessa os recursos administrativos autorizados.
+- **Funcionário:** executa atividades operacionais da portaria conforme as permissões atribuídas.
+- **Morador:** consulta informações relacionadas à sua unidade e utiliza os serviços disponibilizados ao morador.
+
+A autorização é aplicada pela API. A interface apresenta as opções correspondentes ao perfil autenticado, mas a segurança não depende apenas da ocultação de elementos no frontend.
+
+## 7. Segurança e boas práticas
+
+- As rotas protegidas utilizam autenticação baseada em JWT.
+- As permissões devem ser validadas no backend.
+- Senhas são armazenadas utilizando hash, e não em texto puro.
+- Dados sensíveis de configuração devem permanecer em variáveis de ambiente ou em gerenciadores de segredos.
+- A proteção e recuperação de dados criptografados dependem da preservação adequada das chaves de Data Protection.
+- Não compartilhe arquivos de backup, strings de conexão, tokens ou chaves privadas.
+
+## 8. Observações
+
+Este documento descreve a arquitetura e os módulos principais do PortariaFácil. Para conhecer os contratos atualizados dos endpoints, utilize o Swagger da API em execução. A configuração de produção pode ser diferente da configuração local.
+
+## 9. Repositório
+
+- GitHub: https://github.com/Alex-tx88/FordEnterPortariaFacil
+- Branch de desenvolvimento: `fordenter-inicial`
