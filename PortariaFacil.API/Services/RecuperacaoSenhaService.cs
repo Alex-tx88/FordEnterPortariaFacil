@@ -21,7 +21,7 @@ public class RecuperacaoSenhaService
         _configuration = configuration;
     }
 
-    public async Task SolicitarAsync(string email)
+    public async Task SolicitarAsync(string email, CancellationToken cancellationToken = default)
     {
         var usuario = await _repository.BuscarPorEmailAsync(
             email.Trim().ToLowerInvariant());
@@ -52,7 +52,8 @@ public class RecuperacaoSenhaService
         await _email.EnviarRecuperacaoAsync(
             usuario.Email,
             usuario.Nome,
-            link);
+            link,
+            cancellationToken);
     }
 
     public async Task<string?> RedefinirAsync(

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, ShieldCheck, Building2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -39,23 +39,72 @@ export default function Login() {
   const [carregando, setCarregando] = useState(false)
   const [origemPolitica, setOrigemPolitica] = useState('cadastro')
 
+  const abortControllerRef = useRef(null)
+  const requestIdRef = useRef(0)
+  const emAndamentoRef = useRef(false)
+
+  function cancelarRequisicaoAtual() {
+    requestIdRef.current += 1
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    emAndamentoRef.current = false
+    setCarregando(false)
+  }
+
+  function iniciarRequisicao() {
+    if (emAndamentoRef.current) return null
+    const controller = new AbortController()
+    const requestId = requestIdRef.current + 1
+    requestIdRef.current = requestId
+    abortControllerRef.current = controller
+    emAndamentoRef.current = true
+    setCarregando(true)
+    return { controller, requestId }
+  }
+
+  function finalizarRequisicao(requestId) {
+    if (requestIdRef.current !== requestId) return
+    abortControllerRef.current = null
+    emAndamentoRef.current = false
+    setCarregando(false)
+  }
+
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+        abortControllerRef.current = null
+      }
+      emAndamentoRef.current = false
+    }
+  }, [])
+
   useEffect(() => {
     if (modo !== 'cadastro') return undefined
 
     let ativo = true
+    const controller = new AbortController()
     setCarregandoUnidades(true)
-    apiRequest('/unidades/ativas')
+    apiRequest('/unidades/ativas', { signal: controller.signal })
       .then((dados) => {
         if (ativo) setUnidadesCadastro(Array.isArray(dados) ? dados : [])
       })
       .catch((error) => {
-        if (ativo) setErro(error.message || 'Não foi possível carregar as unidades.')
+        if (ativo && error?.name !== 'AbortError') {
+          setErro(error.message || 'Não foi possível carregar as unidades.')
+        }
       })
       .finally(() => {
         if (ativo) setCarregandoUnidades(false)
       })
 
-    return () => { ativo = false }
+    return () => {
+      ativo = false
+      controller.abort()
+    }
   }, [modo])
 
   if (autenticado) return <Navigate to="/inicio" replace />
@@ -68,22 +117,35 @@ export default function Login() {
 
   async function handleLogin(event) {
     event.preventDefault()
+    if (emAndamentoRef.current) return
+
+    const emailLimpo = email.trim()
+    if (!emailLimpo || !senha) {
+      setErro('Informe seu e-mail e sua senha.')
+      return
+    }
+
     setErro('')
     setSucesso('')
-    setCarregando(true)
+    const req = iniciarRequisicao()
+    if (!req) return
 
     try {
-      const resultado = await login(email.trim(), senha)
+      const resultado = await login(emailLimpo, senha, { signal: req.controller.signal })
+      if (requestIdRef.current !== req.requestId) return
       navigate(destino(resultado.perfil), { replace: true })
     } catch (error) {
+      if (requestIdRef.current !== req.requestId || error?.name === 'AbortError') return
       setErro(error.message || 'Não foi possível entrar.')
     } finally {
-      setCarregando(false)
+      finalizarRequisicao(req.requestId)
     }
   }
 
   async function handleCadastro(event) {
     event.preventDefault()
+    if (emAndamentoRef.current) return
+
     setErro('')
     setSucesso('')
 
@@ -97,45 +159,55 @@ export default function Login() {
       return
     }
 
-    setCarregando(true)
+    const req = iniciarRequisicao()
+    if (!req) return
 
     try {
-      await cadastrar({
-        ...cadastro,
-        nome: cadastro.nome.trim(),
-        email: cadastro.email.trim(),
-        telefone: cadastro.telefone.trim() || null,
-        unidadeId: cadastro.perfil === 'Morador' ? Number(cadastro.unidadeId) : null,
-        aceitouPoliticaPrivacidade: true,
-        codigoAcesso: cadastro.codigoAcesso || null,
-      })
-
-      const resultado = await login(
-        cadastro.email.trim(),
-        cadastro.senha
+      await cadastrar(
+        {
+          ...cadastro,
+          nome: cadastro.nome.trim(),
+          email: cadastro.email.trim(),
+          telefone: cadastro.telefone.trim() || null,
+          unidadeId: cadastro.perfil === 'Morador' ? Number(cadastro.unidadeId) : null,
+          aceitouPoliticaPrivacidade: true,
+          codigoAcesso: cadastro.codigoAcesso || null,
+        },
+        { signal: req.controller.signal },
       )
 
+      if (requestIdRef.current !== req.requestId) return
+
+      const resultado = await login(cadastro.email.trim(), cadastro.senha, {
+        signal: req.controller.signal,
+      })
+
+      if (requestIdRef.current !== req.requestId) return
       navigate(destino(resultado.perfil), { replace: true })
     } catch (error) {
+      if (requestIdRef.current !== req.requestId || error?.name === 'AbortError') return
       setErro(error.message || 'Não foi possível concluir o cadastro.')
     } finally {
-      setCarregando(false)
+      finalizarRequisicao(req.requestId)
     }
   }
 
   function abrirCadastro() {
+    cancelarRequisicaoAtual()
     setModo('cadastro')
     setErro('')
     setSucesso('')
   }
 
   function abrirLogin() {
+    cancelarRequisicaoAtual()
     setModo('login')
     setErro('')
     setSucesso('')
   }
 
   function abrirPrivacidade() {
+    cancelarRequisicaoAtual()
     setOrigemPolitica(modo)
     setErro('')
     setSucesso('')
@@ -143,33 +215,60 @@ export default function Login() {
   }
 
   function voltarPrivacidade() {
+    cancelarRequisicaoAtual()
     setModo(origemPolitica === 'login' ? 'login' : 'cadastro')
   }
 
   async function recuperarSenha(event) {
     event.preventDefault()
+    if (emAndamentoRef.current) return
+
+    const emailLimpo = email.trim()
+    if (!emailLimpo) {
+      setErro('Informe o e-mail cadastrado.')
+      return
+    }
+
     setErro('')
     setSucesso('')
-    setCarregando(true)
+    const req = iniciarRequisicao()
+    if (!req) return
 
     try {
       const resposta = await apiRequest('/auth/esqueci-senha', {
         method: 'POST',
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: emailLimpo }),
+        signal: req.controller.signal,
+        timeoutMs: 20000,
       })
 
-      setSucesso(resposta.mensagem)
+      if (requestIdRef.current !== req.requestId) return
+      setSucesso(
+        resposta?.mensagem ||
+          'Se existir uma conta com esse e-mail, enviaremos um link para redefinir a senha.',
+      )
     } catch (error) {
-      setErro(error.message || 'Não foi possível solicitar a recuperação.')
+      if (requestIdRef.current !== req.requestId || error?.name === 'AbortError') return
+      setErro(error.message || 'Não foi possível solicitar a recuperação de senha.')
     } finally {
-      setCarregando(false)
+      finalizarRequisicao(req.requestId)
     }
   }
 
   async function redefinirSenha(event) {
     event.preventDefault()
+    if (emAndamentoRef.current) return
+
     setErro('')
     setSucesso('')
+
+    const emailLink = searchParams.get('email')
+    const tokenLink = searchParams.get('token')
+
+    if (!emailLink || !tokenLink) {
+      setErro('O link de redefinição está incompleto ou inválido. Solicite uma nova recuperação.')
+      return
+    }
 
     if (novaSenha.length < 8) {
       setErro('A senha deve ter pelo menos 8 caracteres.')
@@ -181,32 +280,38 @@ export default function Login() {
       return
     }
 
-    setCarregando(true)
+    const req = iniciarRequisicao()
+    if (!req) return
 
     try {
       const resposta = await apiRequest('/auth/redefinir-senha', {
         method: 'POST',
         body: JSON.stringify({
-          email: searchParams.get('email'),
-          token: searchParams.get('token'),
+          email: emailLink,
+          token: tokenLink,
           novaSenha,
         }),
+        signal: req.controller.signal,
+        timeoutMs: 20000,
       })
 
-      setSucesso(resposta.mensagem)
+      if (requestIdRef.current !== req.requestId) return
+      setSucesso(resposta?.mensagem || 'Senha redefinida com sucesso. Você já pode entrar.')
       setModo('login')
       setSenha('')
       setNovaSenha('')
       setConfirmarSenha('')
       navigate('/login', { replace: true })
     } catch (error) {
+      if (requestIdRef.current !== req.requestId || error?.name === 'AbortError') return
       setErro(error.message || 'Não foi possível redefinir a senha.')
     } finally {
-      setCarregando(false)
+      finalizarRequisicao(req.requestId)
     }
   }
 
   function recuperarSenhaAbrir() {
+    cancelarRequisicaoAtual()
     setModo('recuperacao')
     setErro('')
     setSucesso('')
@@ -320,7 +425,7 @@ export default function Login() {
               )}
 
               {sucesso && (
-                <div className="login-description" role="status">
+                <div className="login-success" role="status" aria-live="polite">
                   {sucesso}
                 </div>
               )}
@@ -524,7 +629,7 @@ export default function Login() {
               )}
 
               {sucesso && (
-                <div className="login-description" role="status">
+                <div className="login-success" role="status" aria-live="polite">
                   {sucesso}
                 </div>
               )}
@@ -594,7 +699,10 @@ export default function Login() {
               <button
                 type="button"
                 className="login-link-button"
-                onClick={() => navigate('/login')}
+                onClick={() => {
+                  abrirLogin()
+                  navigate('/login', { replace: true })
+                }}
               >
                 Voltar para o login
               </button>

@@ -151,6 +151,23 @@
   margin-bottom: 15px;
 }
 
+.login-success {
+  color: #1c5a3f;
+  background: #eef8f2;
+  border: 1px solid #bfe3cd;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0 15px;
+}
+
+.recovery-form .login-error,
+.recovery-form .login-success {
+  margin-top: 14px;
+  margin-bottom: 0;
+}
+
 .login-help {
   text-align: center;
   color: #829087;

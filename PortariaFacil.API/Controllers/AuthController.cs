@@ -55,10 +55,28 @@ public class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("esqueci-senha")]
-    public async Task<IActionResult> SolicitarRecuperacao(SolicitarRecuperacaoRequest request, [FromServices] RecuperacaoSenhaService recuperacao)
+    public async Task<IActionResult> SolicitarRecuperacao(
+        SolicitarRecuperacaoRequest request,
+        [FromServices] RecuperacaoSenhaService recuperacao,
+        CancellationToken cancellationToken)
     {
-        try { await recuperacao.SolicitarAsync(request.Email); return Ok(new { mensagem = "Se existir uma conta com esse e-mail, enviaremos um link para redefinir a senha." }); }
-        catch (InvalidOperationException ex) { return StatusCode(503, new { mensagem = ex.Message }); }
+        try
+        {
+            await recuperacao.SolicitarAsync(request.Email, cancellationToken);
+            return Ok(new { mensagem = "Se existir uma conta com esse e-mail, enviaremos um link para redefinir a senha." });
+        }
+        catch (TimeoutException ex)
+        {
+            return StatusCode(504, new { mensagem = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return StatusCode(503, new { mensagem = ex.Message });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return StatusCode(499, new { mensagem = "Solicitação cancelada." });
+        }
     }
 
    

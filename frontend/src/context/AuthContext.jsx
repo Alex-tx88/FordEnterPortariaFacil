@@ -17,10 +17,11 @@ export function AuthProvider({ children }) {
     () => localStorage.getItem('portaria_token'),
   )
 
-  async function login(email, senha) {
+  async function login(email, senha, options = {}) {
     const resultado = await apiRequest('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, senha }),
+      ...options,
     })
 
     localStorage.setItem('portaria_token', resultado.token)
@@ -32,10 +33,11 @@ export function AuthProvider({ children }) {
     return resultado.usuario
   }
 
-  async function cadastrar(dados) {
+  async function cadastrar(dados, options = {}) {
     return await apiRequest('/auth/cadastro', {
       method: 'POST',
       body: JSON.stringify(dados),
+      ...options,
     })
   }
 
